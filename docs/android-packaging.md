@@ -1,5 +1,7 @@
 # 拾光日程 · Capacitor Android 打包与更新手册
 
+> 本次实际打包/验收结果见 [`android-acceptance-report.md`](android-acceptance-report.md)。
+
 ## 1. 项目参数
 
 | 项目 | 值 |
@@ -32,6 +34,21 @@ npx cap open android
 - PWA 仍使用 `npm run build`，会生成 `sw.js` 和 `manifest.webmanifest`。
 - 不要把 PWA 构建产物同步进 Android：每次同步前先执行 `npm run build:app`。
 
+### 自动化脚本
+
+```powershell
+# 安装 cmdline-tools + platform-tools + Android 36 + build-tools 36
+powershell -ExecutionPolicy Bypass -File .\scripts\setup-android-sdk.ps1
+
+# 生成项目外签名（随机密码，写入 D:\keys\keystore.properties）
+powershell -ExecutionPolicy Bypass -File .\scripts\generate-android-keystore.ps1
+
+# 构建 release APK；加 -Install 可在检测到设备时自动 adb install -r
+powershell -ExecutionPolicy Bypass -File .\scripts\build-android-release.ps1
+```
+
+> Gradle 发行版已切换到腾讯云镜像（`android/gradle/wrapper/gradle-wrapper.properties`），国内下载更快。
+
 ---
 
 ## 3. 后端地址（最容易出错）
@@ -40,9 +57,11 @@ App 里的 `localhost` 指手机自己，**不能**作为后端地址。
 
 | 运行场景 | VITE_API_BASE_URL |
 |---|---|
-| 真机 + Render/公网后端 | `https://shiguang-api.onrender.com` |
+| 真机 + Render/公网后端 | `https://your-backend.onrender.com`（换成你自己部署的域名） |
 | Android 模拟器 + 电脑本地后端 | `http://10.0.2.2:8000`（需额外允许明文流量） |
 | 真机 + 电脑局域网后端 | `https://192.168.x.x:8000`（自签证书手机不信任，不推荐） |
+
+> ⚠️ 不要把 `shiguang-api.onrender.com` 当作本项目后端：该域名已被其他服务占用，登录请求会把凭据发给第三方。
 
 正式 App 只接受 HTTPS。`.env.app` 修改后必须重新 `npm run build:app && npx cap sync android`。
 
