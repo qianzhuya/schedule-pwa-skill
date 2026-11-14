@@ -9,7 +9,13 @@ const props = defineProps({
   user: { type: Object, default: null },
 });
 
-const emit = defineEmits(["events-created", "close", "logout"]);
+const emit = defineEmits([
+  "events-created",
+  "close",
+  "logout",
+  "export-backup",
+  "import-backup",
+]);
 
 const suggestions = [
   { icon: "🌙", text: "下周一至周五每晚 7 点学英语 1 小时" },
@@ -33,6 +39,7 @@ const uploading = ref(false);
 const listRef = ref(null);
 const textareaRef = ref(null);
 const fileInputRef = ref(null);
+const backupInputRef = ref(null);
 const userMenuOpen = ref(false);
 const userMenuRef = ref(null);
 
@@ -194,6 +201,23 @@ function handleLogout() {
   emit("logout");
 }
 
+function handleExportBackup() {
+  userMenuOpen.value = false;
+  emit("export-backup");
+}
+
+function pickBackupFile() {
+  userMenuOpen.value = false;
+  backupInputRef.value?.click();
+}
+
+function onBackupFileChange(event) {
+  const inputEl = event.target;
+  const file = inputEl.files?.[0];
+  inputEl.value = "";
+  if (file) emit("import-backup", file);
+}
+
 onMounted(() => document.addEventListener("click", onDocumentClick));
 onBeforeUnmount(() => document.removeEventListener("click", onDocumentClick));
 </script>
@@ -287,6 +311,23 @@ onBeforeUnmount(() => document.removeEventListener("click", onDocumentClick));
             </a>
             <button
               type="button"
+              class="w-full rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-slate-600 transition hover:bg-slate-50"
+              @click="handleExportBackup"
+            >
+              导出数据备份
+            </button>
+            <button
+              type="button"
+              class="w-full rounded-lg px-2.5 py-2 text-left text-[12px] font-medium text-slate-600 transition hover:bg-slate-50"
+              @click="pickBackupFile"
+            >
+              导入数据备份
+            </button>
+            <p class="px-2.5 pb-1 pt-1 text-[9px] leading-snug text-slate-400">
+              PWA 与 App 的本地存储互相隔离，可用备份文件迁移
+            </p>
+            <button
+              type="button"
               class="w-full rounded-lg px-2.5 py-2 text-left text-[12px] font-semibold text-rose-500 transition hover:bg-rose-50"
               @click="handleLogout"
             >
@@ -294,6 +335,15 @@ onBeforeUnmount(() => document.removeEventListener("click", onDocumentClick));
             </button>
           </div>
         </Transition>
+
+        <!-- 放在菜单 v-if 之外：选择文件期间菜单可以关闭 -->
+        <input
+          ref="backupInputRef"
+          type="file"
+          accept="application/json,.json"
+          class="hidden"
+          @change="onBackupFileChange"
+        />
       </div>
 
       <button

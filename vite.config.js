@@ -7,6 +7,9 @@ import { VitePWA } from "vite-plugin-pwa";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
+  // Capacitor 原生包构建（npm run build:app）不注入 Service Worker：
+  // WebView 里 SW 会缓存旧资源，导致重新安装后仍是旧界面。
+  const isApp = mode === "app";
   // 本地开发 / 预览时后端地址，可用 VITE_API_TARGET 覆盖（例如后端换端口）
   const API_TARGET = (env.VITE_API_TARGET || "http://127.0.0.1:8000").replace(
     /\/+$/,
@@ -18,6 +21,8 @@ export default defineConfig(({ mode }) => {
       vue(),
       tailwindcss(),
       VitePWA({
+        // 原生 App 构建禁用插件，避免在 WebView 里注册 Service Worker
+        disable: isApp,
         registerType: "autoUpdate",
         injectRegister: "auto",
         includeAssets: ["favicon.svg", "apple-touch-icon.png"],

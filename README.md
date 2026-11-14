@@ -192,6 +192,22 @@ npm run preview
 
 > iOS 的系统级主屏小组件只对原生 App 开放；PWA 侧提供独立小页面 + 主屏幕图标，作为等效方案。
 
+## Android 原生 App（Capacitor）
+
+项目已接入 Capacitor 8 与 LocalNotifications，可打包成可侧载的 Android APK。完整流程见 [`docs/android-packaging.md`](docs/android-packaging.md)。
+
+```bash
+npm run build:app          # App 模式构建（禁用 Service Worker）
+npx cap sync android
+npx cap open android       # 在 Android Studio 里签名打包
+```
+
+- App 内后端地址来自 `.env.app`，必须是手机可访问的 HTTPS 地址，不能写 `localhost`。
+- 后端 `ALLOWED_ORIGINS` 需要包含 `https://localhost`。
+- **PWA 与 App 的 WebView 存储互相隔离**：账号日程由后端同步，登录同一账号即可；本地令牌和旧版日程通过「头像菜单 → 导出/导入数据备份」迁移。
+- App 会在日程开始前 10 分钟发送本地通知；退出登录自动清空提醒。
+- keystore 放在项目外，仓库已忽略 `*.jks` / `*.keystore`。
+
 ## API 一览
 
 | 方法 | 路径 | 鉴权 | 说明 |

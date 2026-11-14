@@ -2,6 +2,7 @@ import { computed, ref } from "vue";
 import dayjs from "dayjs";
 import { getPriorityStyle, normalizePriority } from "../utils/priority";
 import { toLocalISO } from "../utils/time";
+import { clearLegacyEvents, readLegacyEvents } from "../utils/legacyStorage";
 import {
   createEvent as createEventRequest,
   createEventsBulk,
@@ -9,9 +10,6 @@ import {
   listEvents,
   updateEvent as updateEventRequest,
 } from "../api/schedule";
-
-// 旧版本把日程存在浏览器里，登录后可一次性迁移到账号下
-const LEGACY_KEY = "shiguang.schedule.events.v1";
 
 function uid() {
   if (typeof crypto !== "undefined" && crypto.randomUUID)
@@ -45,20 +43,6 @@ function decorate(raw) {
 
 function sortByStart(list) {
   return [...list].sort((a, b) => String(a.start).localeCompare(String(b.start)));
-}
-
-function readLegacyEvents() {
-  try {
-    const raw = localStorage.getItem(LEGACY_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    if (!Array.isArray(parsed)) return [];
-    return parsed.filter(
-      (item) => item?.title && item?.start && dayjs(item.start).isValid(),
-    );
-  } catch {
-    return [];
-  }
 }
 
 /** 日程数据源：全部读写走后端 API，按登录账号隔离。 */
@@ -180,7 +164,7 @@ export function useScheduleEvents() {
     try {
       const created = await createEventsBulk(payload);
       mergeEvents(created);
-      localStorage.removeItem(LEGACY_KEY);
+      clearLegacyEvents();
       return Array.isArray(created) ? created.length : 0;
     } catch {
       // 导入失败时保留本地数据，下次登录还会再尝试

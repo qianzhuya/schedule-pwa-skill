@@ -33,7 +33,7 @@ class Settings:
         self.allowed_origins = _parse_origins(
             os.getenv(
                 "ALLOWED_ORIGINS",
-                "http://localhost:5173,http://127.0.0.1:5173",
+                "http://localhost:5173,http://127.0.0.1:5173,https://localhost,capacitor://localhost",
             )
         )
         # 可选：为正则匹配的域名放行，例如 Cloudflare Pages 预览域名

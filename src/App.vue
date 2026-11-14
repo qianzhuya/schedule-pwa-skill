@@ -8,6 +8,17 @@ import AuthPage from "./components/AuthPage.vue";
 import { useScheduleEvents } from "./composables/useScheduleEvents";
 import { useAuth } from "./composables/useAuth";
 import { DATETIME_STORAGE } from "./utils/time";
+import {
+  buildBackup,
+  exportBackupFile,
+  importBackupEvents,
+  parseBackup,
+  readFileAsText,
+} from "./utils/backup";
+import {
+  cancelEventNotifications,
+  scheduleEventNotificationSync,
+} from "./utils/notifications";
 
 const { user, ready, bootstrap, logout } = useAuth();
 const {
@@ -71,8 +82,61 @@ watch(user, async (value) => {
 
 function handleLogout() {
   logout();
+  // 切换账号后不保留上一个账号的本地提醒
+  cancelEventNotifications();
   chatOpenMobile.value = false;
   notify("已退出登录");
+}
+
+/* ---------- 原生 App：日程变化后重建本地提醒 ---------- */
+watch(
+  events,
+  (list) => {
+    // 未登录（包括退出登录）时不调度；退出时上面会主动清空
+    if (!user.value) return;
+    scheduleEventNotificationSync(list);
+  },
+  { deep: true },
+);
+
+/* ---------- 数据备份：PWA ↔ App 迁移 ---------- */
+async function handleExportBackup() {
+  try {
+    const backup = buildBackup({ user: user.value, events: events.value });
+    const total = backup.events.length + backup.local.legacyEvents.length;
+    if (!total) {
+      notify("当前没有可导出的日程");
+      return;
+    }
+    await exportBackupFile(backup);
+    notify(`已导出 ${total} 条日程备份`);
+  } catch (error) {
+    notify(error?.message || "导出失败，请稍后再试");
+  }
+}
+
+async function handleImportBackup(file) {
+  try {
+    const parsed = parseBackup(await readFileAsText(file));
+    if (!parsed.events.length) {
+      notify("备份文件里没有可导入的日程");
+      return;
+    }
+    const confirmed = window.confirm(
+      `将导入 ${parsed.events.length} 条日程到当前账号，重复的日程会自动跳过。继续吗？`,
+    );
+    if (!confirmed) return;
+
+    const result = await importBackupEvents(parsed.events, events.value);
+    mergeEvents(result.created);
+    notify(
+      result.imported
+        ? `导入完成：新增 ${result.imported} 条，跳过 ${result.skipped} 条`
+        : `没有新增日程，${result.skipped} 条已存在`,
+    );
+  } catch (error) {
+    notify(error?.message || "导入失败，请检查备份文件");
+  }
 }
 
 /* ---------- AI / OCR 日程 ---------- */
@@ -235,6 +299,8 @@ async function handleMove(payload) {
           @events-created="handleEventsCreated"
           @close="chatOpenMobile = false"
           @logout="handleLogout"
+          @export-backup="handleExportBackup"
+          @import-backup="handleImportBackup"
         />
       </aside>
 

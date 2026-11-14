@@ -31,6 +31,10 @@ __pycache__/
 venv/
 .pytest_cache/
 
+# Android 签名文件，绝不能提交
+*.jks
+*.keystore
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
