@@ -1,0 +1,11 @@
+.env
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+# SQLite 数据库文件
+data/
+*.db
+*.db-wal
+*.db-shm
