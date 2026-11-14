@@ -41,9 +41,13 @@ class Settings:
 
         # ---------- 数据库 ----------
         default_db = DATA_DIR / "shiguang.db"
-        self.database_url = os.getenv(
+        database_url = os.getenv(
             "DATABASE_URL", f"sqlite:///{default_db.as_posix()}"
         ).strip()
+        # Render 早期提供的连接串是 postgres://，SQLAlchemy 2 只接受 postgresql://
+        if database_url.startswith("postgres://"):
+            database_url = "postgresql://" + database_url[len("postgres://") :]
+        self.database_url = database_url
 
         # ---------- 登录鉴权 ----------
         self.jwt_secret = os.getenv("JWT_SECRET", "").strip() or "shiguang-dev-secret-change-me"

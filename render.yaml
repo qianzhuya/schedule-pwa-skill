@@ -1,0 +1,48 @@
+# Render Blueprint：FastAPI 后端 + PostgreSQL
+# 用法：Render Dashboard → New → Blueprint → 选择 qianzhuya/schedule-pwa-skill
+# 注意：
+# - 服务名决定最终域名：https://<name>.onrender.com，必须全局唯一
+# - 免费 Web Service 会在 15 分钟无请求后休眠，冷启动约 30–60 秒
+# - 如果 Render 提示 free Postgres 不可用，把 databases.plan 改成 basic-256mb（付费）
+#   或改用 Neon / Supabase 免费库，并把 DATABASE_URL 手动填入环境变量
+services:
+  - type: web
+    name: shiguang-api-qzy
+    runtime: python
+    plan: free
+    branch: feat/capacitor-app
+    rootDir: backend
+    buildCommand: pip install --upgrade pip && pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.7
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shiguang-db
+          property: connectionString
+      - key: JWT_SECRET
+        generateValue: true
+      - key: DEEPSEEK_API_KEY
+        sync: false
+      - key: DEEPSEEK_API_BASE
+        value: https://api.deepseek.com/v1
+      - key: DEEPSEEK_MODEL
+        value: deepseek-chat
+      - key: DEEPSEEK_TIMEOUT
+        value: "45"
+      # Capacitor Android / iOS WebView 源；后续部署前端时追加前端域名
+      - key: ALLOWED_ORIGINS
+        value: https://localhost,capacitor://localhost
+      - key: DEFAULT_TIMEZONE
+        value: Asia/Shanghai
+      - key: MAX_EVENTS
+        value: "120"
+
+databases:
+  - name: shiguang-db
+    plan: free
+    databaseName: shiguang
+    user: shiguang
