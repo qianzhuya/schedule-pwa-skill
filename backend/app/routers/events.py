@@ -135,6 +135,9 @@ def update_event(
         event.end_at = local_naive(data["end"], _DEFAULT_TZ)
 
     if event.end_at <= event.start_at:
+        if "end" in data:
+            # 显式提交的结束时间无效时不能静默改写，否则 API 返回值与用户提交不一致。
+            raise HTTPException(status_code=422, detail="结束时间必须晚于开始时间。")
         # 拖拽只改了开始时间时，自动把结束时间顺延 1 小时
         event.end_at = event.start_at + timedelta(hours=1)
 
@@ -159,5 +162,5 @@ def delete_event(
         db.commit()
     except SQLAlchemyError as exc:
         db.rollback()
-        raise HTTPException(status_code=500, detail="日程删除失败，请稍后再试。") from exc
+        raise HTTPException(status_code=500, detail="日程删除失败，请��后再试。") from exc
     return Response(status_code=status.HTTP_204_NO_CONTENT)
