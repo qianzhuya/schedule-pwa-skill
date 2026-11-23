@@ -55,6 +55,12 @@ async def root() -> dict:
     return {"service": "拾光日程 API", "docs": "/docs", "health": "/api/health"}
 
 
+@app.get("/health")
+def health_check() -> dict:
+    """Railway / 反向代理探活用，返回最简结果，不依赖数据库或外部服务。"""
+    return {"status": "ok"}
+
+
 @app.get("/api/health")
 async def health() -> dict:
     return {

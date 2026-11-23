@@ -33,13 +33,27 @@ services:
         value: deepseek-chat
       - key: DEEPSEEK_TIMEOUT
         value: "45"
-      # Capacitor Android / iOS WebView 源；后续部署前端时追加前端域名
+      # Capacitor Android / iOS WebView 源；后续部署前端时把 Pages 域名追加进来
       - key: ALLOWED_ORIGINS
         value: https://localhost,capacitor://localhost
+      # 放行 Cloudflare Pages 预览域名（xxx.pages.dev），不用每次改域名都重新部署
+      - key: ALLOWED_ORIGIN_REGEX
+        value: 'https://.*\.pages\.dev'
       - key: DEFAULT_TIMEZONE
         value: Asia/Shanghai
       - key: MAX_EVENTS
         value: "120"
+      # 百度 OCR（图片导入课表）；首次部署后在 Dashboard 里手动填两个值
+      - key: BAIDU_OCR_API_KEY
+        sync: false
+      - key: BAIDU_OCR_SECRET_KEY
+        sync: false
+      - key: BAIDU_OCR_ENDPOINT
+        value: https://aip.baidubce.com/rest/2.0/ocr/v1/accurate_basic
+      - key: BAIDU_OCR_TIMEOUT
+        value: "30"
+      - key: MAX_UPLOAD_MB
+        value: "3"
 
 databases:
   - name: shiguang-db

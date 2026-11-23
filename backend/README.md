@@ -83,6 +83,13 @@ Authorization: Bearer <access_token>
 
 ## 接口
 
+### 探活
+
+| 方法 | 路径 | 说明 |
+| --- | --- | --- |
+| GET | `/health` | 最简健康检查（`{"status":"ok"}`），Railway / 反向代理探活用 |
+| GET | `/api/health` | 详细健康检查：模型、DeepSeek / OCR 是否配置、数据库类型 |
+
 ### 账号
 
 | 方法 | 路径 | 说明 |
@@ -177,6 +184,8 @@ curl -X POST http://127.0.0.1:8000/api/ocr/import-schedule \
 | `MAX_EVENTS` | 单次最多写入日程数 | `120` |
 
 ## 部署提示
+
+> Railway 网页端完整步骤（gravy-truck 项目、PostgreSQL 引用、环境变量、部署后验证、常见报错）见 [docs/railway-deploy.md](../docs/railway-deploy.md)。
 
 后端可以部署到 Render、Railway、Fly.io、VPS 或任意支持 Python 的平台：
 

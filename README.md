@@ -222,7 +222,8 @@ npx cap open android       # 在 Android Studio 里签名打包
 | DELETE | `/api/events/{id}` | 是 | 删除日程 |
 | POST | `/api/parse-schedule` | 是 | 文字解析并写入账号 |
 | POST | `/api/ocr/import-schedule` | 是 | 课表图片 OCR 解析并写入账号 |
-| GET | `/api/health` | 否 | 健康检查（DeepSeek / OCR 配置状态） |
+| GET | `/health` | 否 | 最简健康检查，供 Railway / 反向代理探活 |
+| GET | `/api/health` | 否 | 详细健康检查（DeepSeek / OCR 配置状态、数据库类型） |
 
 接口返回示例：
 
@@ -255,6 +256,8 @@ npx cap open android       # 在 Android Studio 里签名打包
 5. 部署后把 Pages 域名加入 `backend/.env` 的 `ALLOWED_ORIGINS`
 
 ### 后端（Render / Railway / Fly.io / VPS）
+
+> Railway 网页端完整部署步骤（gravy-truck 项目、PostgreSQL、环境变量、验证与排错）见 [docs/railway-deploy.md](docs/railway-deploy.md)。
 
 - 启动命令：`uvicorn app.main:app --host 0.0.0.0 --port $PORT`
 - 必填环境变量：`DEEPSEEK_API_KEY`、`JWT_SECRET`、`BAIDU_OCR_API_KEY`、`BAIDU_OCR_SECRET_KEY`
