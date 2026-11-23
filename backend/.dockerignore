@@ -1,0 +1,17 @@
+.venv
+.venv-linux
+__pycache__
+**/__pycache__
+*.pyc
+*.pyo
+*.db
+*.db-journal
+*.sqlite3
+data/
+.env
+.env.*
+!.env.example
+.git
+.gitignore
+README.md
+docs/
