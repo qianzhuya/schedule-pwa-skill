@@ -5,7 +5,7 @@ python-dotenv>=1.0,<2.0
 pydantic>=2.7,<3.0
 # SQLite / PostgreSQL ORM：用户表、日程表
 SQLAlchemy>=2.0.36,<3.0
-# Render Postgres 驱动（DATABASE_URL 为 postgresql:// 时需要）
+# PostgreSQL 驱动（Neon / 其他 PostgreSQL 的 DATABASE_URL 需要）
 psycopg2-binary>=2.9,<3.0
 # JWT 登录令牌
 PyJWT>=2.9,<3.0

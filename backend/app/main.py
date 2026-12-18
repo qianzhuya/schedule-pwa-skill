@@ -25,7 +25,7 @@ async def lifespan(_app: FastAPI):
         logger.warning(
             "JWT_SECRET 正在使用默认值，部署到公网前请务必在 backend/.env 中修改。"
         )
-    logger.info("Database ready: %s", settings.database_url)
+    logger.info("Database ready (%s)", settings.database_url.split(":", 1)[0])
     yield
 
 

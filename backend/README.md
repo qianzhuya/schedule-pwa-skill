@@ -183,9 +183,27 @@ curl -X POST http://127.0.0.1:8000/api/ocr/import-schedule \
 | `DEFAULT_TIMEZONE` | 兜底时区 | `Asia/Shanghai` |
 | `MAX_EVENTS` | 单次最多写入日程数 | `120` |
 
+## 使用 Neon PostgreSQL
+
+后端已经使用 SQLAlchemy 和 `psycopg2-binary`，可直接连接 Neon；无需额外安装驱动或修改表模型。Neon 是托管 PostgreSQL 数据库，不会运行本项目的 FastAPI 服务，API 还需要部署到支持 Python 的应用托管平台。
+
+1. 在 Neon 控制台创建项目和数据库，在 **Connect** 中复制 pooled connection string。连接串应使用 `postgresql://`，并保留 `sslmode=require`；不要把密码或完整连接串写进仓库。
+2. 在 FastAPI 应用托管平台的服务环境变量中设置 `DATABASE_URL` 为该连接串，并设置 `JWT_SECRET` 为安全随机值。数据库 URL 只存入服务端密钥配置，不要放进前端 `VITE_*` 变量或聊天消息。
+3. 部署后检查 `/api/health` 的 `database` 是否为 `postgresql`。启动日志只报告数据库类型，不会输出连接串。
+4. 前端构建时将 `VITE_API_BASE_URL` 指向 FastAPI 服务地址，并在后端 `ALLOWED_ORIGINS` 中加入实际前端来源。
+
+连接串格式示例（仅为格式，不能直接使用）：
+
+```text
+postgresql://USER:PASSWORD@ep-example-pooler.REGION.aws.neon.tech/DATABASE?sslmode=require
+```
+
+应用启动时会用 SQLAlchemy `create_all` 创建缺少的表，但它不是数据库迁移工具。切换已有 SQLite 或其他数据库前，先单独迁移并核对用户和日程数据；仅更改 `DATABASE_URL` 不会复制旧数据。生产环境请为 Neon 和应用服务配置备份及访问权限。
+
 ## 部署提示
 
-> Railway 网页端完整步骤（gravy-truck 项目、PostgreSQL 引用、环境变量、部署后验证、常见报错）见 [docs/railway-deploy.md](../docs/railway-deploy.md)。
+> Railway + Neon 网页端部署步骤（Neon pooled URL、环境变量、初始化 / 迁移与验证）见 [docs/railway-deploy.md](../docs/railway-deploy.md)。
+> Neon 数据库接入说明见 [docs/neon-deploy.md](../docs/neon-deploy.md)。
 
 后端可以部署到 Render、Railway、Fly.io、VPS 或任意支持 Python 的平台：
 

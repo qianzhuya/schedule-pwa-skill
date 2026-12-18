@@ -16,9 +16,13 @@ if settings.database_url.startswith("sqlite:///"):
     db_path.parent.mkdir(parents=True, exist_ok=True)
 
 _is_sqlite = settings.database_url.startswith("sqlite")
+engine_url = settings.database_url
+if engine_url.startswith("postgresql://"):
+    # Keep the driver aligned with requirements.txt even when SQLAlchemy defaults change.
+    engine_url = "postgresql+psycopg2://" + engine_url[len("postgresql://") :]
 
 engine = create_engine(
-    settings.database_url,
+    engine_url,
     connect_args={"check_same_thread": False, "timeout": 15} if _is_sqlite else {},
     pool_pre_ping=True,
 )
